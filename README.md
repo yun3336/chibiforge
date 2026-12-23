@@ -83,7 +83,8 @@ Every exported package comes with zero-dependency, MIT-licensed runtime code (sa
 
 ---
 
-### AI Agent Native MCP & CI Automation (Included in Every Package)
+- **AI Agent Native MCP & CI Automation (Included in Every Package)**
+- **AI PSD-to-Rig Pipeline (`vtuber-live2d-studio` → `ChibiForge`)**: Pair ChibiForge with layered PSD generators (including `vtuber-live2d-studio`'s halo-free 3:4 aligned PSD export) to go from character concept straight to rigged Godot/Unity/Spine exports — see [`docs/vtuber-psd-to-chibiforge.md`](docs/vtuber-psd-to-chibiforge.md).
 
 - **Headless CLI (`bin/chibi-cli`)**:
   ```bash
