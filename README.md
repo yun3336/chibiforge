@@ -26,6 +26,23 @@
   <img src="showcase/forge01-wave.gif" alt="FORGE-01 Mecha wave animation" width="220" />
 </p>
 
+### Real Desktop Studio Screenshots
+
+<p align="center">
+  <img src="showcase/itch-shot-ui-rigging-16x9.png" alt="ChibiForge Desktop — Bone Hierarchy and Rigging Setup" width="760" /><br />
+  <em>Bone hierarchy tree, transform inspector &amp; rigging workspace</em>
+</p>
+
+<p align="center">
+  <img src="showcase/itch-shot-ui-timeline-16x9.png" alt="ChibiForge Desktop — Animation Timeline and Bezier Curve Graph Editor" width="760" /><br />
+  <em>Wave animation with interactive Bezier curve graph editor</em>
+</p>
+
+<p align="center">
+  <img src="showcase/itch-shot-ui-export-16x9.png" alt="ChibiForge Desktop — 9-Engine Export Menu and Auto Safe Frame" width="760" /><br />
+  <em>One-click export menu for 9 game/web engines, GIF/APNG/spritesheet &amp; auto safe frame</em>
+</p>
+
 ### Live Interactive Showcase & Downloads
 
 - **Free Web Studio (Try in browser, no install)**: [https://chibi.3toolsbox.com/assembler.html](https://chibi.3toolsbox.com/assembler.html)
