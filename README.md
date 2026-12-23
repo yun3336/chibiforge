@@ -21,9 +21,9 @@
 </p>
 
 <p align="center">
-  <img src="showcase/alchemist-walk.gif" alt="Alchemist Knight walk cycle" width="220" />
+  <img src="showcase/alchemist-idle.gif" alt="Alchemist Knight idle animation" width="220" />
   <img src="showcase/alchemist-wave.gif" alt="Alchemist Knight wave animation" width="220" />
-  <img src="showcase/forge01-walk.gif" alt="FORGE-01 Mecha walk cycle" width="220" />
+  <img src="showcase/forge01-wave.gif" alt="FORGE-01 Mecha wave animation" width="220" />
 </p>
 
 ### Live Interactive Showcase & Downloads
