@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chibi × Phaser 3 骨骼角色整合展示</title>
+  <style>
+    body { margin: 0; min-height: 100vh; background: #0f131c; color: #eef2fb; font: 14px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    #game-wrap { border: 1px solid #2b344c; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 42px rgba(0,0,0,.45); }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 760px; }
+    button, select { background: #202737; color: #eef2fb; border: 1px solid #3a4460; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    button:hover { border-color: #7fb2ff; }
+    .hint { color: #9aa7c7; font-size: 12px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-wrap"></div>
+  <div class="bar">
+    <div id="anims" class="bar"></div>
+    <select id="skins" title="皮膚換裝"><option value="default">default</option></select>
+    <button id="flipBtn" type="button">水平翻轉</button>
+    <button id="pauseBtn" type="button">暫停</button>
+  </div>
+  <div class="hint" id="status">使用方向鍵 ← → 可在 Phaser 3 場景中移動角色；需透過本地 HTTP 伺服器開啟本頁。</div>
+  <script type="module">
+    import { ChibiPhaserSprite } from "./chibi-phaser.mjs";
+
+    const statusEl = document.getElementById("status");
+    const animsEl = document.getElementById("anims");
+    const skinsEl = document.getElementById("skins");
+    const flipBtn = document.getElementById("flipBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    let actor = null;
+    let cursors = null;
+    let facingLeft = false;
+
+    class DemoScene extends Phaser.Scene {
+      async create() {
+        this.add.grid(360, 440, 720, 120, 36, 36, 0x1a2235, 1, 0x26324d, 0.8);
+        cursors = this.input.keyboard.createCursorKeys();
+        try {
+          actor = await ChibiPhaserSprite.load(this, 360, 430, "./chibi.json", {
+            width: 512,
+            height: 640,
+            scale: 0.72,
+            onEvent: (ev) => { statusEl.textContent = `幀事件觸發：${ev.name}`; },
+          });
+          animsEl.innerHTML = "";
+          actor.getAnimations().forEach((name) => {
+            const b = document.createElement("button");
+            b.textContent = name;
+            b.onclick = () => actor.play(name, { loop: true, mix: 0.2 });
+            animsEl.appendChild(b);
+          });
+          skinsEl.innerHTML = "";
+          actor.getSkins().forEach((sk) => {
+            const o = document.createElement("option");
+            o.value = sk; o.textContent = sk;
+            skinsEl.appendChild(o);
+          });
+          skinsEl.onchange = () => actor.setSkin(skinsEl.value);
+          flipBtn.onclick = () => { facingLeft = !facingLeft; actor.setFlipX(facingLeft); };
+          pauseBtn.onclick = () => {
+            if (actor.playing) { actor.pause(); pauseBtn.textContent = "播放"; }
+            else { actor.resume(); pauseBtn.textContent = "暫停"; }
+          };
+          statusEl.textContent = `已載入：${actor.getAnimations().length} 個動作 · ${actor.getSkins().length} 套皮膚（← → 移動）`;
+        } catch (err) {
+          statusEl.textContent = `載入失敗：${err.message}`;
+        }
+      }
+      update(_time, delta) {
+        if (!actor || !actor.sprite || !cursors) return;
+        const speed = 220 * (delta / 1000);
+        if (cursors.left.isDown) {
+          actor.sprite.x = Math.max(80, actor.sprite.x - speed);
+          actor.setFlipX(true);
+        } else if (cursors.right.isDown) {
+          actor.sprite.x = Math.min(640, actor.sprite.x + speed);
+          actor.setFlipX(false);
+        }
+      }
+    }
+
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: "game-wrap",
+      width: 720,
+      height: 500,
+      backgroundColor: "#141925",
+      scene: [DemoScene],
+    });
+  </script>
+</body>
+</html>

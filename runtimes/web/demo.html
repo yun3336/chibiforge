@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chibi &lt;chibi-player&gt; 零依賴 Web Component 展示</title>
+  <style>
+    body { margin: 0; min-height: 100vh; background: #141720; color: #eef2fb; font: 14px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .stage { border: 1px solid #2b3245; border-radius: 14px; background: radial-gradient(circle at 50% 60%, #23293a, #12151f); padding: 12px; }
+    chibi-player { width: 420px; height: 500px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
+    button, select { background: #242938; color: #eef2fb; border: 1px solid #3c435c; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    button:hover { border-color: #7fb2ff; }
+    .log { color: #9da8c6; font-size: 12px; min-height: 1.5em; }
+  </style>
+  <script type="module" src="./chibi-player.mjs"></script>
+</head>
+<body>
+  <div class="stage">
+    <chibi-player id="hero" src="./chibi.json" autoplay loop interactive></chibi-player>
+  </div>
+  <div class="controls">
+    <div id="anims"></div>
+    <select id="skins" title="換裝皮膚"><option value="default">default</option></select>
+    <button id="toggle" type="button">暫停</button>
+  </div>
+  <div class="log" id="log">等待載入角色…</div>
+  <script type="module">
+    const el = document.getElementById("hero");
+    const animBox = document.getElementById("anims");
+    const skinSel = document.getElementById("skins");
+    const toggle = document.getElementById("toggle");
+    const log = document.getElementById("log");
+    let playing = true;
+
+    el.addEventListener("chibi-ready", (e) => {
+      const { animations, skins } = e.detail;
+      log.textContent = `載入完成：${animations.length} 個動作 · ${skins.length} 套皮膚`;
+      animBox.innerHTML = "";
+      animations.forEach((nm) => {
+        const b = document.createElement("button");
+        b.textContent = nm;
+        b.onclick = () => el.play(nm, { loop: true, mix: 0.2 });
+        animBox.appendChild(b);
+      });
+      skinSel.innerHTML = "";
+      skins.forEach((sk) => {
+        const o = document.createElement("option");
+        o.value = sk; o.textContent = sk;
+        skinSel.appendChild(o);
+      });
+    });
+    skinSel.onchange = () => el.setSkin(skinSel.value);
+    toggle.onclick = () => {
+      playing = !playing;
+      if (playing) el.resume(); else el.pause();
+      toggle.textContent = playing ? "暫停" : "播放";
+    };
+    el.addEventListener("chibi-click", (e) => {
+      log.textContent = `點擊互動：(${Math.round(e.detail.x)}, ${Math.round(e.detail.y)})`;
+    });
+    el.addEventListener("chibi-event", (e) => {
+      log.textContent = `幀事件觸發：${e.detail.name}`;
+    });
+  </script>
+</body>
+</html>

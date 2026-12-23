@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>ChibiForge PixiJS v8 全功能展示</title>
+  <style>
+    html,body { margin:0; height:100%; background:#141720; color:#eef2fb; font:13px/1.5 system-ui,sans-serif; }
+    .bar { position:fixed; top:12px; left:12px; right:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; z-index:10; }
+    button, select { background:#242938; color:#eef2fb; border:1px solid #3c435c; border-radius:6px; padding:6px 12px; cursor:pointer; }
+    button:hover { border-color:#7fb2ff; }
+    .hint { color:#9da8c6; font-size:12px; }
+  </style>
+  <script type="importmap">
+    { "imports": { "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.mjs" } }
+  </script>
+</head>
+<body>
+  <div class="bar">
+    <div id="anims"></div>
+    <select id="skins" title="皮膚 Skin"><option value="default">default</option></select>
+    <button id="resetPhys" type="button">重置物理</button>
+    <span class="hint" id="ptInfo">掛點：—</span>
+  </div>
+  <script type="module">
+    import { Application, Assets } from "pixi.js";
+    import { ChibiPixiActor } from "./chibi-pixi.mjs";
+
+    const app = new Application();
+    await app.init({ resizeTo: window, background: "#141720", antialias: true });
+    document.body.appendChild(app.canvas);
+
+    const data = await (await fetch("./chibi.json")).json();
+    const textures = {};
+    const pageList = data.atlas?.pages?.map((p) => p.image) || [data.atlas?.image || "character.png"];
+    for (const img of pageList) {
+      textures[img] = await Assets.load("./" + img).catch(() => null);
+    }
+    const actor = new ChibiPixiActor(data, textures);
+    actor.position.set(app.screen.width * 0.5, app.screen.height * 0.72);
+    app.stage.addChild(actor);
+
+    const bar = document.getElementById("anims");
+    Object.keys(data.animations || {}).forEach((name) => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      // 使用 mixDuration: 0.2 秒平滑跨動作切換
+      b.onclick = () => actor.play(name, { loop: true, mixDuration: 0.2 });
+      bar.appendChild(b);
+    });
+
+    const skinSel = document.getElementById("skins");
+    Object.keys(data.skins || {}).forEach((sk) => {
+      if (sk === "default") return;
+      const opt = document.createElement("option");
+      opt.value = sk;
+      opt.textContent = sk;
+      skinSel.appendChild(opt);
+    });
+    skinSel.onchange = () => actor.setSkin(skinSel.value);
+    document.getElementById("resetPhys").onclick = () => actor.resetPhysics();
+
+    const ptNames = actor.pointNames();
+    const ptInfo = document.getElementById("ptInfo");
+    app.ticker.add((ticker) => {
+      actor.update(ticker.deltaMS / 1000);
+      if (ptNames.length) {
+        const pt = actor.getPoint(ptNames[0]);
+        if (pt) ptInfo.textContent = `掛點 ${ptNames[0]}: (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}, ${pt.rotation.toFixed(1)}°)`;
+      }
+    });
+  </script>
+</body>
+</html>

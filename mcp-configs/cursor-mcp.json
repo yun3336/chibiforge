@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chibiforge": {
+      "command": "/ABSOLUTE/PATH/TO/Chibi/bin/chibi-mcp",
+      "args": []
+    }
+  }
+}

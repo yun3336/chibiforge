@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chibi × Three.js HD-2D 立體場景展示</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0d111a; color: #eef2fb; font: 13px/1.45 system-ui, sans-serif; }
+    .hud { position: fixed; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(18, 23, 35, 0.82); backdrop-filter: blur(8px); border: 1px solid #2e3852; border-radius: 12px; padding: 10px 14px; }
+    button, select { background: #232c40; color: #eef2fb; border: 1px solid #3c4866; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    button:hover { border-color: #7fb2ff; }
+    .status { margin-left: auto; color: #9aa7c7; font-size: 12px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="hud">
+    <div id="anims" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <select id="skins" title="皮膚換裝"><option value="default">default</option></select>
+    <select id="bbMode" title="Billboard 模式">
+      <option value="cylindrical">HD-2D 柱面朝向</option>
+      <option value="spherical">球面朝向鏡頭</option>
+      <option value="none">固定 3D 立牌</option>
+    </select>
+    <button id="flipBtn" type="button">水平翻轉</button>
+    <span class="status" id="status">載入 HD-2D 場景中…</span>
+  </div>
+  <script type="module">
+    import * as THREE from "three";
+    import { ChibiThreeBillboard } from "./chibi-three.mjs";
+
+    const statusEl = document.getElementById("status");
+    const animsEl = document.getElementById("anims");
+    const skinsEl = document.getElementById("skins");
+    const bbModeEl = document.getElementById("bbMode");
+    const flipBtn = document.getElementById("flipBtn");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111726);
+    scene.fog = new THREE.FogExp2(0x111726, 0.085);
+
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 2.2, 5.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // HD-2D 舞台光照與地面
+    scene.add(new THREE.HemisphereLight(0x9ec5ff, 0x262c3d, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xfff1dc, 1.45);
+    dirLight.position.set(3.5, 6.5, 4.0);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(9, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1c2436, roughness: 0.92 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    scene.add(new THREE.GridHelper(16, 16, 0x3b4a6b, 0x222c42));
+
+    let actor = null;
+    let flip = false;
+
+    ChibiThreeBillboard.load(THREE, "./chibi.json", {
+      canvasWidth: 512,
+      canvasHeight: 640,
+      worldHeight: 2.8,
+      billboard: "cylindrical",
+      lit: true,
+      castShadow: true,
+    }).then((a) => {
+      actor = a;
+      scene.add(actor.group);
+      animsEl.innerHTML = "";
+      actor.getAnimations().forEach((nm) => {
+        const b = document.createElement("button");
+        b.textContent = nm;
+        b.onclick = () => actor.play(nm, { loop: true, mix: 0.2 });
+        animsEl.appendChild(b);
+      });
+      skinsEl.innerHTML = "";
+      actor.getSkins().forEach((sk) => {
+        const o = document.createElement("option");
+        o.value = sk; o.textContent = sk;
+        skinsEl.appendChild(o);
+      });
+      skinsEl.onchange = () => actor.setSkin(skinsEl.value);
+      bbModeEl.onchange = () => { actor.billboard = bbModeEl.value; };
+      flipBtn.onclick = () => { flip = !flip; actor.setFlipX(flip); };
+      statusEl.textContent = `HD-2D 就緒：${actor.getAnimations().length} 動作 · ${actor.getSkins().length} 皮膚`;
+    }).catch((err) => {
+      statusEl.textContent = `載入失敗：${err.message}`;
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    let last = performance.now();
+    let angle = 0;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      angle += dt * 0.28;
+      camera.position.x = Math.sin(angle) * 5.2;
+      camera.position.z = Math.cos(angle) * 5.2;
+      camera.lookAt(0, 1.25, 0);
+      if (actor) actor.update(dt, camera);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
