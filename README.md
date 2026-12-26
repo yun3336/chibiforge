@@ -2,7 +2,7 @@
 
 > **繁體中文說明在下方 ｜ [English](#english) · [繁體中文](#繁體中文)**
 
-[![Version](https://img.shields.io/badge/release-v1.0.0-6366f1.svg)](https://github.com/yun3336/chibiforge/releases/latest)
+[![Version](https://img.shields.io/badge/release-v1.0.1-6366f1.svg)](https://github.com/yun3336/chibiforge/releases/latest)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-0ea5e9.svg)](https://github.com/yun3336/chibiforge/releases/latest)
 [![Engine Runtimes](https://img.shields.io/badge/engine%20runtimes-MIT%20License-10b981.svg)](#engine-runtimes-mit)
 [![Output Ownership](https://img.shields.io/badge/your%20assets-100%25%20royalty--free-f59e0b.svg)](#licensing--ownership)
